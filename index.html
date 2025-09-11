@@ -56,7 +56,22 @@
         </div>
     </section>
 
-
+    <!-- Open the modal using ID.showModal() method -->
+    <!-- <button class="btn" onclick="my_modal_5.showModal()">open modal</button> -->
+    <dialog id="news-details-modal" class="modal modal-bottom sm:modal-middle">
+        <div class="modal-box">
+            <div id="modalContainer">
+                <img src="${article.images[5].url}" alt="">
+                <p>${article.content.join('')}</p>
+            </div>
+            <div class="modal-action">
+                <form method="dialog">
+                    <!-- if there is a button in form, it will close the modal -->
+                    <button class="btn bg-black text-white sticky bottom-5 right-4">Close</button>
+                </form>
+            </div>
+        </div>
+    </dialog>
 
     <script src="./script.js"></script>
 </body>

@@ -2,6 +2,8 @@ const cetegoriesContainer = document.getElementById("cetegories-container");
 let newsContainer = document.getElementById("news-container");
 const bookmarkContainer = document.getElementById("bookmarkContainer");
 const bookmarkCounet = document.getElementById("bookmarkCount");
+const modalContainer = document.getElementById("modalContainer");
+const newsDetailsModal = document.getElementById("news-details-modal");
 
 const loadCetegoriesData = () => {
   const url = "https://news-api-fs.vercel.app/api/categories";
@@ -22,11 +24,15 @@ const loadNewsData = (id) => {
     .then((res) => res.json())
     .then((news) => displayNews(news.articles))
     .catch((err) => {
-      console.log(err);
+      showError();
     });
 };
 
 const displayNews = (bbcnews) => {
+  if (bbcnews.length === 0) {
+    showEmptyMessage();
+    return;
+  }
   newsContainer.innerHTML = "";
   bbcnews.forEach((news) => {
     newsContainer.innerHTML += `
@@ -44,7 +50,11 @@ const displayNews = (bbcnews) => {
                       : ""
                     ).slice(1, 100)}....</h4>
                     <p class="mt-1 font-bold"> ${news.time}</p>
-                <button class="btn">Bookmark</button>
+                    <div class=" flex justify-between">
+                      <button class="btn">Bookmark</button>
+                      <button class="btn">View Details</button>
+                    </div>
+
                 </div>
             </div>
                   `;
@@ -77,7 +87,11 @@ newsContainer.addEventListener("click", (e) => {
   if (e.target.innerText === "Bookmark") {
     handleBookmarks(e);
   }
+  if (e.target.innerText === "View Details") {
+    handleViewDetails(e);
+  }
 });
+
 const handleBookmarks = (e) => {
   const image = e.target.parentNode.parentNode.children[0].src;
   const title =
@@ -90,6 +104,29 @@ const handleBookmarks = (e) => {
   });
   showBookMards(bookMark);
   bookmarkCounet.innerText = bookMark.length;
+};
+
+const handleViewDetails = (e) => {
+  const id = e.target.parentNode.parentNode.parentNode.id;
+  console.log(e.target.parentNode.parentNode.parentNode.id);
+  fetch(`https://news-api-fs.vercel.app/api/news/${id}`)
+    .then((res) => res.json())
+    .then((data) => {
+      showDetails(data.article);
+      // console.log(data.article);
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+};
+const showDetails = (article) => {
+  newsDetailsModal.showModal();
+  modalContainer.innerHTML = `
+  <h1> ${article.title}</h1>
+  <img src="${article.images[3].url}" alt="">
+  <p>${article.content.join("")}</p>
+  `;
+  console.log(article);
 };
 
 const showBookMards = (bookmarks) => {
@@ -119,6 +156,18 @@ const handleDeleteBookmark = (bookmarkId) => {
 const showLoading = () => {
   newsContainer.innerHTML = `
   <span class="loading loading-dots loading-xl"></span>
+  `;
+};
+
+const showError = () => {
+  newsContainer.innerHTML = `
+  <div class="bg-red-500 p-3 ">Something went worng</div>
+  `;
+};
+
+const showEmptyMessage = () => {
+  newsContainer.innerHTML = `
+  <div class="bg-red-500"> No news found for this category </div>
   `;
 };
 
