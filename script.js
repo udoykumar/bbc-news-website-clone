@@ -1,6 +1,7 @@
 const cetegoriesContainer = document.getElementById("cetegories-container");
 let newsContainer = document.getElementById("news-container");
 const bookmarkContainer = document.getElementById("bookmarkContainer");
+const bookmarkCounet = document.getElementById("bookmarkCount");
 
 const loadCetegoriesData = () => {
   const url = "https://news-api-fs.vercel.app/api/categories";
@@ -16,6 +17,7 @@ const loadCetegoriesData = () => {
 };
 
 const loadNewsData = (id) => {
+  showLoading();
   fetch(`https://news-api-fs.vercel.app/api/categories/${id}`)
     .then((res) => res.json())
     .then((news) => displayNews(news.articles))
@@ -25,30 +27,34 @@ const loadNewsData = (id) => {
 };
 
 const displayNews = (bbcnews) => {
-  // console.log(bbcnews);
   newsContainer.innerHTML = "";
   bbcnews.forEach((news) => {
     newsContainer.innerHTML += `
-            <div class="space-y-2 p-3 border-2 border-gray-300 rounded-md">
+            <div id="${
+              news.id
+            }"class="space-y-2 p-3 border-2 border-gray-300 rounded-md">
                 <img class="mx-auto" src="${news.image.srcset[8].url}" alt="">
-                <div id="${news.id}">
-                    <h1 class="text-2xl font-bold ">${news.title}</h1>
-                    <h4 class="">${
-                      news.description ? news.description : ""
-                    }</h4>
-                    <p> ${news.time}</p>
+                <div ">
+                    <h1 class="text-2xl font-bold ">${news.title.slice(
+                      0,
+                      30
+                    )}....</h1>
+                    <h4 class="">${(news.description
+                      ? news.description
+                      : ""
+                    ).slice(1, 100)}....</h4>
+                    <p class="mt-1 font-bold"> ${news.time}</p>
                 <button class="btn">Bookmark</button>
                 </div>
             </div>
                   `;
   });
 };
-// <button class="bg-gray-400 px-4 py-3 text-white rounded-md cursor-pointer ">bistarito</button>
 
 const displayCetegories = (cetegories) => {
   cetegories.forEach((cet) => {
     cetegoriesContainer.innerHTML += `
-         <li id="${cet.id}" class="hover:border-b-4 hover:border-red-600 border-red-600 cursor-pointer"> ${cet.title}</li>
+         <li id="${cet.id}"  class='hover:border-b-4 hover:trans hover:border-red-600 border-red-600 cursor-pointer'> ${cet.title}</li>
         `;
   });
 
@@ -60,6 +66,7 @@ const displayCetegories = (cetegories) => {
     if (e.target.localName === "li") {
       e.target.classList.add("border-b-4");
       loadNewsData(e.target.id);
+      showLoading();
     }
   });
 };
@@ -68,17 +75,52 @@ let bookMark = [];
 
 newsContainer.addEventListener("click", (e) => {
   if (e.target.innerText === "Bookmark") {
-    // console.log("btn click");
-    const image = e.target.parentNode.parentNode.children[0].src;
-    const title = e.target.parentNode.parentNode.children[1].innerText;
-    const id = e.target.parentNode.id;
-    bookMark.push({
-      image: image,
-      title: title,
-      id: id,
-    });
-    console.log(bookMark);
+    handleBookmarks(e);
   }
 });
+const handleBookmarks = (e) => {
+  const image = e.target.parentNode.parentNode.children[0].src;
+  const title =
+    e.target.parentNode.parentNode.children[1].children[0].innerText;
+  const id = e.target.parentNode.parentNode.id;
+  bookMark.push({
+    image: image,
+    title: title,
+    id: id,
+  });
+  showBookMards(bookMark);
+  bookmarkCounet.innerText = bookMark.length;
+};
+
+const showBookMards = (bookmarks) => {
+  bookmarkContainer.innerHTML = "";
+  bookmarks.forEach((bookmark) => {
+    bookmarkContainer.innerHTML += `
+    <div class="space-y-3 mb-3 grid grid-cols-3 gap-3 items-center">
+      <div class="col-span-2 border border-gray-400 p-3">
+        <img width="100" src="${bookmark.image}"/>
+        <h1 class="mt-3">${bookmark.title}</h1>
+      </div>
+      <button onclick="handleDeleteBookmark('${bookmark.id}')" class="btn col-span-1"> Delete</button>
+    </div>
+    `;
+  });
+  bookmarkCounet.innerText = bookMark.length;
+};
+
+const handleDeleteBookmark = (bookmarkId) => {
+  const filteredBookmarks = bookMark.filter(
+    (bookmark) => bookmark.id !== bookmarkId
+  );
+  bookMark = filteredBookmarks;
+  showBookMards(bookMark);
+};
+
+const showLoading = () => {
+  newsContainer.innerHTML = `
+  <span class="loading loading-dots loading-xl"></span>
+  `;
+};
+
 loadCetegoriesData();
 loadNewsData("main");
