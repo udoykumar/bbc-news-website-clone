@@ -93,10 +93,10 @@ newsContainer.addEventListener("click", (e) => {
 });
 
 const handleBookmarks = (e) => {
-  const image = e.target.parentNode.parentNode.children[0].src;
+  const image = e.target.parentNode.parentNode.parentNode.children[0].src;
   const title =
-    e.target.parentNode.parentNode.children[1].children[0].innerText;
-  const id = e.target.parentNode.parentNode.id;
+    e.target.parentNode.parentNode.parentNode.children[1].children[0].innerText;
+  const id = e.target.parentNode.parentNode.parentNode.id;
   bookMark.push({
     image: image,
     title: title,
